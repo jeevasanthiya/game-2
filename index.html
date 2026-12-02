@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090e1b" />
+    <meta
+      name="description"
+      content="Claim the glowing seams of a crystal cave in Crystal Hollow: The Geode Trials."
+    />
+    <title>Crystal Hollow — The Geode Trials</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="game.js" defer></script>
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Crystal Hollow home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><path d="M16 2 28 11 23 27 16 31 9 27 4 11 16 2Z" /><path d="m4 11 12 4 12-4M16 15v16m0-16 7 12M16 15 9 27" /></svg>
+          </span>
+          <span class="brand-copy"><strong>CRYSTAL <i>HOLLOW</i></strong><small>THE GEODE TRIALS</small></span>
+        </a>
+        <div class="topbar-center"><span class="live-dot"></span> CAVE SYSTEM <b>04</b><span class="topbar-divider"></span> TRIAL <b>01</b></div>
+        <button class="icon-button" id="sound-toggle" type="button" aria-label="Toggle sound" title="Toggle sound">
+          <svg class="sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Zm4 4a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12" /></svg>
+          <svg class="sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Zm5 4 5 6m0-6-5 6" /></svg>
+        </button>
+      </header>
+
+      <section class="intro">
+        <div class="intro-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> AN UNCHARTED CAVERN</div>
+          <h1>Claim your <span>crystal.</span></h1>
+          <p>Trace the hollow. Capture the light. Don't let the shards touch your line.</p>
+        </div>
+        <div class="trial-chip"><span class="chip-icon">✳</span><span><small>YOUR CHALLENGE</small><strong>THE FIRST GEODE</strong></span><span class="chip-arrow">↗</span></div>
+      </section>
+
+      <section class="game-layout" aria-label="Crystal Hollow game">
+        <div class="play-column">
+          <div class="game-frame">
+            <div class="frame-topline"><span><span class="status-pulse"></span> LIVE CAVERN FEED</span><span>DEPTH <b>−240 m</b></span></div>
+            <div class="canvas-wrap">
+              <canvas id="game-canvas" aria-label="Territory capture game arena"></canvas>
+              <div class="overlay" id="game-overlay">
+                <div class="overlay-card">
+                  <div class="overlay-crystal" aria-hidden="true">✧</div>
+                  <p class="overlay-kicker" id="overlay-kicker">THE HOLLOW IS WAITING</p>
+                  <h2 id="overlay-title">Make your mark.</h2>
+                  <p class="overlay-copy" id="overlay-copy">Carve a path through the unclaimed crystal field. Return to your territory to seal the seam.</p>
+                  <button class="primary-button" id="start-button" type="button"><span>BEGIN THE TRIAL</span><span aria-hidden="true">→</span></button>
+                  <span class="overlay-hint">MOVE WITH <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> OR ARROW KEYS</span>
+                </div>
+              </div>
+              <div class="paused-badge" id="paused-badge" hidden>TRIAL PAUSED <span>·</span> PRESS <kbd>SPACE</kbd> TO RESUME</div>
+            </div>
+            <div class="frame-bottomline"><span><span class="legend-dot owned"></span> YOUR TERRITORY</span><span><span class="legend-dot open"></span> UNCLAIMED</span><span><span class="legend-dot hazard"></span> RESONANT SHARDS</span></div>
+          </div>
+          <div class="controls-row">
+            <div class="keyboard-hint"><span class="key-cluster"><kbd>↑</kbd><span><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span></span><span>OR <b>W A S D</b> TO MOVE <i>·</i> <kbd>SPACE</kbd> PAUSE</span></div>
+            <div class="touch-controls" aria-label="Movement controls">
+              <button type="button" data-direction="up" aria-label="Move up">↑</button>
+              <div><button type="button" data-direction="left" aria-label="Move left">←</button><button type="button" data-direction="down" aria-label="Move down">↓</button><button type="button" data-direction="right" aria-label="Move right">→</button></div>
+            </div>
+            <button class="reset-button" id="reset-button" type="button"><span aria-hidden="true">↻</span> RESTART TRIAL</button>
+          </div>
+        </div>
+
+        <aside class="hud" aria-label="Trial status">
+          <div class="hud-heading"><span>TRIAL STATUS</span><span class="hud-live"><i></i> ACTIVE</span></div>
+          <div class="capture-card">
+            <div class="card-label">CAVERN CLAIMED <span>GOAL <b>60%</b></span></div>
+            <div class="capture-number"><strong id="capture-value">12</strong><span>%</span><small>OF THE HOLLOW</small></div>
+            <div class="progress-track"><div class="progress-fill" id="capture-progress"></div><span class="goal-marker"></span></div>
+            <div class="progress-labels"><span>0%</span><span>60% TO OPEN THE GEODE</span><span>100%</span></div>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-card"><span class="stat-icon lives-icon">♥</span><span class="stat-label">LIVES</span><strong id="lives-value">3 <small>/ 3</small></strong><div class="life-dots" id="life-dots"><i></i><i></i><i></i></div></div>
+            <div class="stat-card"><span class="stat-icon shard-icon">✧</span><span class="stat-label">SHARDS</span><strong id="shards-value">0</strong><small class="stat-caption">COLLECTED</small></div>
+          </div>
+          <div class="chutes-card">
+            <div class="card-label">ENERGY OUTPUT <span class="output-live"><i></i> LIVE</span></div>
+            <div class="chute-row">
+              <div class="chute-label"><i class="chute-swatch player"></i><span>YOUR CHUTE</span></div>
+              <div class="chute-meter"><i id="player-output"></i></div>
+              <b id="player-output-value">12%</b>
+            </div>
+            <div class="chute-row rival">
+              <div class="chute-label"><i class="chute-swatch rival"></i><span>HOLLOW ECHO</span></div>
+              <div class="chute-meter"><i id="rival-output"></i></div>
+              <b id="rival-output-value">08%</b>
+            </div>
+            <p class="chutes-note"><span>✦</span> Your energy is growing stronger.</p>
+          </div>
+          <div class="objective-card"><div class="objective-icon">⌁</div><div><span>TRIAL OBJECTIVE</span><p>Claim <b>60%</b> of the cavern<br />to awaken the geode.</p></div><div class="objective-check" id="objective-check">✓</div></div>
+          <div class="danger-note"><span>!</span><p>Stay clear of <b>resonant shards</b> while your boundary is exposed.</p></div>
+        </aside>
+      </section>
+      <footer class="footer"><span>CRYSTAL HOLLOW <i>·</i> THE GEODE TRIALS</span><span>EVERY CAVERN HIDES A STORY.</span><span>BUILD 01.04 <i>·</i> <b>FIELD TEST</b></span></footer>
+    </main>
+  </body>
+</html>
