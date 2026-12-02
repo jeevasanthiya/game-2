@@ -8,6 +8,10 @@
   const canvas = document.getElementById("game-canvas");
   const ctx = canvas.getContext("2d");
   const ui = {
+    menuScreen: document.getElementById("menu-screen"),
+    gameScreen: document.getElementById("game-screen"),
+    menuModal: document.getElementById("menu-modal"),
+    menuPanel: document.getElementById("menu-panel-content"),
     capture: document.getElementById("capture-value"),
     progress: document.getElementById("capture-progress"),
     lives: document.getElementById("lives-value"),
@@ -40,6 +44,7 @@
     particles: [],
     soundOn: true,
     audioContext: null,
+    menuReturnFocus: null,
   };
 
   function createLevel() {
@@ -155,12 +160,115 @@
     ui.overlay.classList.remove("hidden");
   }
 
+  function launchGame() {
+    closeMenuPanel();
+    ui.menuScreen.hidden = true;
+    ui.gameScreen.hidden = false;
+    resizeCanvas();
+    startGame();
+  }
+
+  function returnToMenu() {
+    if (state.mode === "playing") state.mode = "paused";
+    ui.pausedBadge.hidden = true;
+    ui.gameScreen.hidden = true;
+    ui.menuScreen.hidden = false;
+    closeMenuPanel();
+  }
+
+  function openMenuPanel(panelName) {
+    const panels = {
+      levels: `
+        <p class="panel-eyebrow">CHOOSE YOUR DESTINATION</p>
+        <h2 class="panel-title" id="menu-panel-title">Level selection</h2>
+        <p class="panel-description">Every hollow holds a different secret. Your first geode is ready to be awakened.</p>
+        <div class="level-list">
+          <button class="level-choice" type="button" data-menu-action="enter-level"><span class="level-gem">✧</span><span class="level-info"><strong>The First Geode</strong><small>THE LUMEN CAVERNS · TRIAL 01</small></span><span class="level-status">AVAILABLE</span></button>
+          <button class="level-choice" type="button" disabled><span class="level-gem">◇</span><span class="level-info"><strong>The Violet Deep</strong><small>THE SHIMMERING ABYSS · TRIAL 02</small></span><span class="level-status">SEALED</span></button>
+          <button class="level-choice" type="button" disabled><span class="level-gem">◇</span><span class="level-info"><strong>Prismheart Sanctum</strong><small>THE ANCIENT VEINS · TRIAL 03</small></span><span class="level-status">SEALED</span></button>
+        </div>`,
+      howto: `
+        <p class="panel-eyebrow">A FIELD GUIDE FOR WANDERERS</p>
+        <h2 class="panel-title" id="menu-panel-title">How to play</h2>
+        <p class="panel-description">Trace glowing seams through the cavern and claim its light before the shards find you.</p>
+        <div class="lesson-list">
+          <div class="lesson-item"><span class="lesson-number">01</span><div><strong>Move through the hollow</strong><p>Use W A S D, the arrow keys or the on-screen arrows to guide your explorer.</p></div></div>
+          <div class="lesson-item"><span class="lesson-number">02</span><div><strong>Draw a crystal seam</strong><p>Leave your safe geode and trace a path across the open cavern. Return to your territory to close the loop.</p></div></div>
+          <div class="lesson-item"><span class="lesson-number">03</span><div><strong>Awaken the geode</strong><p>Claim 60% of the cavern while keeping your exposed path away from the resonant shards.</p></div></div>
+        </div>`,
+      settings: `
+        <p class="panel-eyebrow">TUNE YOUR SURROUNDINGS</p>
+        <h2 class="panel-title" id="menu-panel-title">Settings</h2>
+        <p class="panel-description">A quiet moment before you descend. Adjust the cavern to your liking.</p>
+        <label class="setting-row"><span class="setting-copy"><strong>Sound effects</strong><small>Resonance, discovery and trial sounds</small></span><input class="setting-toggle" id="settings-sound" type="checkbox" role="switch" aria-label="Sound effects" ${state.soundOn ? "checked" : ""}></label>
+        <label class="setting-row"><span class="setting-copy"><strong>Reduce motion</strong><small>Soften ambient animation and movement</small></span><input class="setting-toggle" id="settings-motion" type="checkbox" role="switch" aria-label="Reduce motion" ${document.body.classList.contains("reduced-motion") ? "checked" : ""}></label>`,
+      credits: `
+        <div class="credits-panel">
+          <div class="credits-mark" aria-hidden="true">✧</div>
+          <p class="panel-eyebrow">A LITTLE LIGHT, MADE WITH CARE</p>
+          <h2 class="panel-title" id="menu-panel-title">Credits</h2>
+          <p class="panel-description">For every curious soul who follows a glimmer into the dark. Thank you for exploring Crystal Hollow.</p>
+          <div class="credits-names"><span><b>WORLD & STORY</b>The Hollow Keepers</span><span><b>CRYSTAL DESIGN</b>Lumen Atelier</span><span><b>SOUND & RESONANCE</b>Echo Chamber</span><span><b>EXPLORER</b>You, of course</span></div>
+        </div>`,
+    };
+    if (!Object.prototype.hasOwnProperty.call(panels, panelName)) return;
+    ui.menuPanel.innerHTML = panels[panelName];
+    ui.menuModal.hidden = false;
+    ui.menuModal.querySelector(".modal-close").focus();
+  }
+
+  function closeMenuPanel() {
+    if (ui.menuModal.hidden) return;
+    ui.menuModal.hidden = true;
+    if (ui.menuReturnFocus && ui.menuReturnFocus.isConnected) ui.menuReturnFocus.focus();
+    ui.menuReturnFocus = null;
+  }
+
+  function setSoundEnabled(enabled) {
+    state.soundOn = enabled;
+    const gameButton = document.getElementById("sound-toggle");
+    const menuButton = document.getElementById("menu-sound-toggle");
+    gameButton.classList.toggle("muted", !enabled);
+    gameButton.setAttribute("aria-pressed", String(enabled));
+    gameButton.setAttribute("aria-label", enabled ? "Mute sound" : "Unmute sound");
+    menuButton.classList.toggle("muted", !enabled);
+    menuButton.setAttribute("aria-pressed", String(enabled));
+    menuButton.setAttribute("aria-label", enabled ? "Mute sound" : "Unmute sound");
+    menuButton.querySelector("span").textContent = enabled ? "SOUND ON" : "SOUND OFF";
+    const soundSetting = document.getElementById("settings-sound");
+    if (soundSetting) soundSetting.checked = enabled;
+  }
+
+  function createCaveParticles() {
+    const container = document.getElementById("cave-particles");
+    const colors = [
+      ["#c4f9e9", "rgba(132, 243, 215, .53)"],
+      ["#d9c6ff", "rgba(180, 138, 255, .52)"],
+      ["#b9dfff", "rgba(124, 180, 255, .49)"],
+    ];
+    for (let index = 0; index < 42; index += 1) {
+      const particle = document.createElement("i");
+      const [color, glow] = colors[index % colors.length];
+      particle.className = "cave-particle";
+      particle.style.left = `${(index * 47 + 13) % 100}%`;
+      particle.style.top = `${(index * 67 + 29) % 100}%`;
+      particle.style.setProperty("--size", `${1 + index % 3}px`);
+      particle.style.setProperty("--delay", `${-((index * 1.73) % 14)}s`);
+      particle.style.setProperty("--duration", `${8 + (index % 8)}s`);
+      particle.style.setProperty("--drift", `${(index % 2 ? 1 : -1) * (8 + index % 20)}px`);
+      particle.style.setProperty("--particle-color", color);
+      particle.style.setProperty("--particle-glow", glow);
+      container.appendChild(particle);
+    }
+  }
+
   function setDirection(dx, dy) {
     if (state.mode !== "playing") return;
     state.player.queued = { x: dx, y: dy };
   }
 
   function handleInput(event) {
+    if (ui.gameScreen.hidden) return;
     const key = event.key.toLowerCase();
     const directions = {
       arrowup: [0, -1], w: [0, -1],
@@ -667,12 +775,41 @@
   function bindEvents() {
     window.addEventListener("resize", resizeCanvas);
     window.addEventListener("keydown", handleInput);
+    document.getElementById("menu-screen").addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const action = target.closest("[data-menu-action]");
+      if (action) {
+        switch (action.dataset.menuAction) {
+          case "play":
+          case "enter-level":
+            launchGame();
+            break;
+          case "levels":
+          case "howto":
+          case "settings":
+          case "credits":
+            state.menuReturnFocus = action;
+            openMenuPanel(action.dataset.menuAction);
+            break;
+        }
+      }
+      if (target.closest("[data-modal-close]")) closeMenuPanel();
+    });
+    document.getElementById("menu-modal").addEventListener("change", (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement)) return;
+      if (target.id === "settings-sound") setSoundEnabled(target.checked);
+      if (target.id === "settings-motion") document.body.classList.toggle("reduced-motion", target.checked);
+    });
+    document.getElementById("menu-sound-toggle").addEventListener("click", () => {
+      setSoundEnabled(!state.soundOn);
+    });
+    document.getElementById("home-button").addEventListener("click", returnToMenu);
     ui.startButton.addEventListener("click", startGame);
     document.getElementById("reset-button").addEventListener("click", resetGame);
-    document.getElementById("sound-toggle").addEventListener("click", (event) => {
-      state.soundOn = !state.soundOn;
-      event.currentTarget.classList.toggle("muted", !state.soundOn);
-      event.currentTarget.setAttribute("aria-label", state.soundOn ? "Toggle sound" : "Sound muted");
+    document.getElementById("sound-toggle").addEventListener("click", () => {
+      setSoundEnabled(!state.soundOn);
     });
     document.querySelectorAll(".touch-controls button").forEach((button) => {
       const directions = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -695,9 +832,13 @@
       const dy = localY - playerY;
       setDirection(Math.abs(dx) > Math.abs(dy) ? Math.sign(dx) : 0, Math.abs(dy) >= Math.abs(dx) ? Math.sign(dy) : 0);
     });
+    ui.menuModal.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeMenuPanel();
+    });
   }
 
   createLevel();
+  createCaveParticles();
   bindEvents();
   resizeCanvas();
 })();

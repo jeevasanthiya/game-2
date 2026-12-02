@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="style.css" />
@@ -20,6 +20,128 @@
   </head>
   <body>
     <main class="game-shell">
+      <section class="menu-screen" id="menu-screen" aria-label="Crystal Hollow main menu">
+        <div class="cave-backdrop" aria-hidden="true">
+          <div class="aurora aurora-one"></div>
+          <div class="aurora aurora-two"></div>
+          <div class="cave-mist mist-one"></div>
+          <div class="cave-mist mist-two"></div>
+          <div class="cave-wall cave-wall-left"></div>
+          <div class="cave-wall cave-wall-right"></div>
+          <div class="cave-floor"></div>
+          <div class="geode-scene">
+            <div class="geode-halo"></div>
+            <div class="geode-orbit orbit-one"></div>
+            <div class="geode-orbit orbit-two"></div>
+            <svg class="hero-geode" viewBox="0 0 520 580" role="presentation">
+              <defs>
+                <radialGradient id="geode-shell" cx="48%" cy="35%" r="70%">
+                  <stop offset="0" stop-color="#544b78" />
+                  <stop offset=".48" stop-color="#302d50" />
+                  <stop offset="1" stop-color="#141d31" />
+                </radialGradient>
+                <radialGradient id="geode-heart" cx="50%" cy="48%" r="60%">
+                  <stop offset="0" stop-color="#fff5da" />
+                  <stop offset=".2" stop-color="#bfffea" />
+                  <stop offset=".48" stop-color="#80baff" />
+                  <stop offset=".76" stop-color="#c393ff" />
+                  <stop offset="1" stop-color="#372850" />
+                </radialGradient>
+                <linearGradient id="crystal-a" x1="0" y1="0" x2="1" y2="1">
+                  <stop stop-color="#d5fff1" />
+                  <stop offset=".45" stop-color="#79e8df" />
+                  <stop offset="1" stop-color="#3c70a9" />
+                </linearGradient>
+                <linearGradient id="crystal-b" x1="0" y1="0" x2="1" y2="1">
+                  <stop stop-color="#fff0d3" />
+                  <stop offset=".45" stop-color="#d9a7ff" />
+                  <stop offset="1" stop-color="#7159bc" />
+                </linearGradient>
+                <filter id="geode-glow" x="-80%" y="-80%" width="260%" height="260%">
+                  <feGaussianBlur stdDeviation="13" result="blur" />
+                  <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+                </filter>
+              </defs>
+              <ellipse cx="260" cy="500" rx="177" ry="25" fill="#050914" opacity=".58" />
+              <path d="M92 402 75 318 99 230 150 151 225 101 306 91 383 130 438 203 455 292 423 375 370 431 280 459 185 448Z" fill="url(#geode-shell)" stroke="#bca7ff" stroke-opacity=".38" stroke-width="2" />
+              <path d="m99 230 78 28 48-157m-73 50 54 107 100-167m-100 167 119 35 58-163m-58 163 113-90m-113 90 55 107-55-107-95 68m95-68 31 139m-126-71 31 139m-31-139-110-20m110 20-8-141" fill="none" stroke="#d7ccff" stroke-opacity=".22" stroke-width="1.5" />
+              <path d="M138 350 171 279 209 337 228 219 265 311 305 198 327 307 371 249 358 355 297 403 210 399Z" fill="#171c34" stroke="#c3a9ff" stroke-opacity=".56" stroke-width="2" />
+              <g filter="url(#geode-glow)">
+                <path d="m198 354 25-119 27 82 25-165 34 174 31-105 18 143-75 61-70-20Z" fill="url(#geode-heart)" opacity=".92" />
+                <path d="m223 235 27 82-2-111Zm52-83 9 174 25-85Zm34 89 34 123-18-143Z" fill="#f3fff5" opacity=".36" />
+                <path d="m198 354 25-119 27 82 25-165 34 174 31-105 18 143-75 61-70-20Z" fill="none" stroke="#fff4e6" stroke-opacity=".72" stroke-width="2" />
+              </g>
+              <path d="M141 431 180 400m184 24 32-49M102 304l-9-67m327 18 12 55" stroke="#a9f9e9" stroke-opacity=".38" stroke-width="2" />
+              <circle cx="260" cy="310" r="152" fill="none" stroke="#b9e8ff" stroke-opacity=".14" />
+              <circle cx="260" cy="310" r="165" fill="none" stroke="#deb9ff" stroke-opacity=".1" stroke-dasharray="2 12" />
+            </svg>
+            <span class="floating-shard shard-one"></span>
+            <span class="floating-shard shard-two"></span>
+            <span class="floating-shard shard-three"></span>
+            <span class="floating-shard shard-four"></span>
+          </div>
+          <div class="crystal-formation formation-left"><i></i><i></i><i></i><i></i></div>
+          <div class="crystal-formation formation-right"><i></i><i></i><i></i><i></i></div>
+          <div class="crystal-formation formation-center"><i></i><i></i><i></i></div>
+          <div class="cave-particles" id="cave-particles"></div>
+        </div>
+
+        <div class="menu-topbar">
+          <a class="brand menu-brand" href="#" aria-label="Crystal Hollow home">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32"><path d="M16 2 28 11 23 27 16 31 9 27 4 11 16 2Z" /><path d="m4 11 12 4 12-4M16 15v16m0-16 7 12M16 15 9 27" /></svg>
+            </span>
+            <span class="brand-copy"><strong>CRYSTAL <i>HOLLOW</i></strong><small>THE GEODE TRIALS</small></span>
+          </a>
+          <div class="menu-location"><span></span> THE LUMEN CAVERNS <b>·</b> 01</div>
+          <button class="menu-sound" id="menu-sound-toggle" type="button" aria-label="Mute sound" aria-pressed="true">
+            <svg class="sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Zm4 4a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12" /></svg>
+            <svg class="sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Zm5 4 5 6m0-6-5 6" /></svg>
+            <span>SOUND ON</span>
+          </button>
+        </div>
+
+        <div class="menu-stage">
+          <div class="menu-copy">
+            <p class="menu-eyebrow"><span>✦</span> A WORLD BENEATH THE WORLD</p>
+            <h1 class="menu-title"><span>CRYSTAL</span><em>HOLLOW</em></h1>
+            <div class="title-ornament"><i></i><span>✧</span><i></i></div>
+            <p class="menu-tagline">Where ancient light still dreams.</p>
+            <nav class="menu-actions" aria-label="Main menu">
+              <button class="menu-action menu-action-primary" type="button" data-menu-action="play">
+                <span class="menu-action-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 2 11 8-4 15-7 5-7-5-4-15 11-8Z" /><path d="m5 10 11 5 11-5M16 15v15m0-15 7 10M16 15 9 25" /></svg></span>
+                <span class="menu-action-copy"><strong>Play</strong><small>Begin your descent</small></span><span class="menu-action-arrow">↗</span>
+              </button>
+              <button class="menu-action" type="button" data-menu-action="levels">
+                <span class="menu-action-icon icon-violet">✧</span><span class="menu-action-copy"><strong>Level selection</strong><small>Choose a cavern to explore</small></span><span class="menu-action-arrow">›</span>
+              </button>
+              <button class="menu-action" type="button" data-menu-action="howto">
+                <span class="menu-action-icon icon-blue">⌁</span><span class="menu-action-copy"><strong>How to play</strong><small>Learn the ways of the hollow</small></span><span class="menu-action-arrow">›</span>
+              </button>
+              <button class="menu-action" type="button" data-menu-action="settings">
+                <span class="menu-action-icon icon-rose">⚙</span><span class="menu-action-copy"><strong>Settings</strong><small>Make this world your own</small></span><span class="menu-action-arrow">›</span>
+              </button>
+              <button class="menu-action" type="button" data-menu-action="credits">
+                <span class="menu-action-icon icon-gold">✦</span><span class="menu-action-copy"><strong>Credits</strong><small>The keepers of this cavern</small></span><span class="menu-action-arrow">›</span>
+              </button>
+            </nav>
+          </div>
+          <div class="scene-caption" aria-hidden="true">
+            <span class="caption-glyph">✧</span><span><b>THE FIRST GEODE</b><small>AN OLD LIGHT, WAITING</small></span><i></i>
+          </div>
+        </div>
+        <footer class="menu-footer"><span>✦ &nbsp; A CRYSTAL HOLLOW TALE</span><span>MOVE WITH <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> OR ARROW KEYS</span><span>FIELD NOTES &nbsp; 01.04</span></footer>
+
+        <div class="menu-modal" id="menu-modal" hidden>
+          <div class="menu-modal-scrim" data-modal-close></div>
+          <section class="menu-dialog" role="dialog" aria-modal="true" aria-labelledby="menu-panel-title">
+            <button class="modal-close" type="button" data-modal-close aria-label="Close panel">×</button>
+            <div id="menu-panel-content"></div>
+          </section>
+        </div>
+      </section>
+
+      <div class="game-screen" id="game-screen" hidden>
       <header class="topbar">
         <a class="brand" href="#" aria-label="Crystal Hollow home">
           <span class="brand-mark" aria-hidden="true">
@@ -28,10 +150,13 @@
           <span class="brand-copy"><strong>CRYSTAL <i>HOLLOW</i></strong><small>THE GEODE TRIALS</small></span>
         </a>
         <div class="topbar-center"><span class="live-dot"></span> CAVE SYSTEM <b>04</b><span class="topbar-divider"></span> TRIAL <b>01</b></div>
-        <button class="icon-button" id="sound-toggle" type="button" aria-label="Toggle sound" title="Toggle sound">
+        <div class="game-top-actions">
+        <button class="return-menu-button" id="home-button" type="button" aria-label="Return to main menu">⌂ <span>MENU</span></button>
+        <button class="icon-button" id="sound-toggle" type="button" aria-label="Toggle sound" title="Toggle sound" aria-pressed="true">
           <svg class="sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Zm4 4a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12" /></svg>
           <svg class="sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Zm5 4 5 6m0-6-5 6" /></svg>
         </button>
+        </div>
       </header>
 
       <section class="intro">
@@ -104,6 +229,7 @@
         </aside>
       </section>
       <footer class="footer"><span>CRYSTAL HOLLOW <i>·</i> THE GEODE TRIALS</span><span>EVERY CAVERN HIDES A STORY.</span><span>BUILD 01.04 <i>·</i> <b>FIELD TEST</b></span></footer>
+      </div>
     </main>
   </body>
 </html>
